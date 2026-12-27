@@ -9,7 +9,7 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1f4632, #0d1f16 70%);
+      background: radial-gradient(circle at top, #234d37, #0b1a12 72%);
       color: #f4f7f2;
       display: flex;
       justify-content: center;
@@ -22,7 +22,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 22px;
       padding: 14px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.4);
     }
     .top {
       display: flex;
@@ -31,15 +31,10 @@
       margin-bottom: 10px;
       gap: 8px;
     }
-    h1 { margin: 0; font-size: 21px; letter-spacing: -0.2px; }
-    .hud {
-      display: flex;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    h1 { margin: 0; font-size: 21px; }
+    .hud { display: flex; gap: 6px; font-size: 12px; font-weight: 700; }
     .pill {
-      background: rgba(0,0,0,0.35);
+      background: rgba(0,0,0,0.36);
       border: 1px solid rgba(255,255,255,0.12);
       padding: 5px 9px;
       border-radius: 999px;
@@ -48,16 +43,15 @@
     }
     canvas {
       width: 100%;
-      height: 300px;
+      height: 315px;
       display: block;
       border-radius: 18px;
       border: 1px solid rgba(255,255,255,0.22);
       touch-action: none;
-      background: #4e8c46;
     }
     .bar {
       margin-top: 9px;
-      background: rgba(0,0,0,0.34);
+      background: rgba(0,0,0,0.35);
       padding: 9px 11px;
       border-radius: 13px;
       font-size: 13px;
@@ -195,7 +189,7 @@
       </div>
     </div>
 
-    <canvas id="world" width="420" height="300"></canvas>
+    <canvas id="world" width="420" height="315"></canvas>
 
     <div class="bar">
       <span id="status">ل سەر نەخشەی بکە دا کار بکەت</span>
@@ -216,15 +210,21 @@
   </div>
 
   <script>
-    const KEY = "jiana_gundi_cozy_v1";
+    const KEY = "jiana_gundi_cozy_v2";
     const canvas = document.getElementById("world");
     const ctx = canvas.getContext("2d");
 
     const spots = {
-      forest: { x: 82,  y: 92,  label: "دارستان" },
-      well:   { x: 342, y: 92,  label: "کانی" },
-      camp:   { x: 212, y: 222, label: "گوند" }
+      forest: { x: 84,  y: 126, label: "دارستان" },
+      well:   { x: 340, y: 126, label: "کانی" },
+      camp:   { x: 212, y: 238, label: "گوند" }
     };
+
+    const props = [
+      { x: 42, y: 175, c: "#f4a261" }, { x: 132, y: 262, c: "#e9c46a" },
+      { x: 295, y: 268, c: "#f4a261" }, { x: 382, y: 196, c: "#f1faee" },
+      { x: 165, y: 148, c: "#ffd166" }, { x: 256, y: 152, c: "#f4a261" }
+    ];
 
     let state = load();
     let autoMode = true;
@@ -232,22 +232,13 @@
     let facing = 1;
     let popups = [];
     let smoke = [];
+    let clouds = [{ x: 60, y: 34, s: 1 }, { x: 250, y: 48, s: 0.8 }];
 
     function defaultState() {
       return {
-        gender: "male",
-        started: false,
-        gold: 10,
-        wood: 0,
-        water: 0,
-        houses: 0,
-        pens: 0,
-        px: 212,
-        py: 205,
-        tx: 82,
-        ty: 92,
-        task: "forest",
-        msg: "گوندی بەرەڤ دارستانێ چوو..."
+        gender: "male", started: false, gold: 10, wood: 0, water: 0,
+        houses: 0, pens: 0, px: 212, py: 222, tx: 84, ty: 126,
+        task: "forest", msg: "گوندی بەرەڤ دارستانێ چوو..."
       };
     }
 
@@ -255,454 +246,12 @@
       try {
         const d = JSON.parse(localStorage.getItem(KEY));
         return d ? { ...defaultState(), ...d } : defaultState();
-      } catch {
-        return defaultState();
-      }
+      } catch { return defaultState(); }
     }
 
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    }
-
-    function spawnPopup(x, y, text, color = "#fff3b0") {
-      popups.push({ x, y, text, color, life: 1 });
-    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function spawnPopup(x, y, text, color = "#fff3b0") { popups.push({ x, y, text, color, life: 1 }); }
 
     function drawBadge(label, x, y) {
       ctx.save();
       ctx.font = "700 11px system-ui";
-      const w = ctx.measureText(label).width + 16;
-      ctx.fillStyle = "rgba(15, 34, 24, 0.72)";
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - 10, w, 20, 999);
-      ctx.fill();
-      ctx.fillStyle = "#f8f9fa";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, x, y + 0.5);
-      ctx.restore();
-    }
-
-    function drawTree(x, y, s = 1) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      ctx.fillStyle = "rgba(0,0,0,0.22)";
-      ctx.beginPath();
-      ctx.ellipse(0, 14, 14, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#6f4518";
-      ctx.fillRect(-3.5, 0, 7, 14);
-      ctx.fillStyle = "#2d6a4f";
-      ctx.beginPath();
-      ctx.arc(0, -6, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#40916c";
-      ctx.beginPath();
-      ctx.arc(-5, -10, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawWell(x, y, t) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = "rgba(0,0,0,0.22)";
-      ctx.beginPath();
-      ctx.ellipse(0, 14, 24, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#4ea8de";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 20, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.65)";
-      ctx.lineWidth = 1.6;
-      const r = 6 + ((t * 0.025) % 10);
-      ctx.beginPath();
-      ctx.ellipse(0, 2, r, r * 0.52, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawCampfire(x, y, t) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = "#6c757d";
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * 11, Math.sin(a) * 6, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const flick = Math.sin(t * 0.02) * 3;
-      ctx.fillStyle = "#f77f00";
-      ctx.beginPath();
-      ctx.moveTo(-7, 2);
-      ctx.quadraticCurveTo(0, -16 - flick, 7, 2);
-      ctx.fill();
-      ctx.fillStyle = "#fcbf49";
-      ctx.beginPath();
-      ctx.moveTo(-4, 2);
-      ctx.quadraticCurveTo(0, -10 - flick * 0.6, 4, 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawHouse(x, y) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = "rgba(0,0,0,0.22)";
-      ctx.beginPath();
-      ctx.ellipse(0, 13, 18, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f4e2c6";
-      ctx.fillRect(-13, -6, 26, 17);
-      ctx.fillStyle = "#bc4749";
-      ctx.beginPath();
-      ctx.moveTo(-17, -6);
-      ctx.lineTo(0, -20);
-      ctx.lineTo(17, -6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#582f0e";
-      ctx.fillRect(-4, 2, 8, 9);
-      ctx.restore();
-    }
-
-    function drawSheep(x, y, t, idx) {
-      const bob = Math.sin(t * 0.006 + idx) * 1.3;
-      ctx.save();
-      ctx.translate(x, y + bob);
-      ctx.fillStyle = "#edf2f4";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 9, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#2b2d42";
-      ctx.beginPath();
-      ctx.arc(8, -1, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(-5, 4, 2.5, 5);
-      ctx.fillRect(3, 4, 2.5, 5);
-      ctx.restore();
-    }
-
-    function drawCharacter(c, x, y, gender, dir = 1, scale = 1, walk = 0) {
-      c.save();
-      c.translate(x, y);
-      c.scale(dir * scale, scale);
-
-      c.fillStyle = "rgba(0,0,0,0.28)";
-      c.beginPath();
-      c.ellipse(0, 21, 13, 4.8, 0, 0, Math.PI * 2);
-      c.fill();
-
-      const legSwing = Math.sin(walk) * 5;
-      c.strokeStyle = "#2b2d42";
-      c.lineWidth = 3.8;
-      c.lineCap = "round";
-      c.beginPath();
-      c.moveTo(-4, 10); c.lineTo(-5 - legSwing, 20);
-      c.moveTo(4, 10);  c.lineTo(5 + legSwing, 20);
-      c.stroke();
-
-      c.fillStyle = gender === "female" ? "#e07a5f" : "#457b9d";
-      c.beginPath();
-      c.roundRect(-9.5, -4, 19, 16, 6);
-      c.fill();
-
-      c.fillStyle = "#f1c27d";
-      c.beginPath();
-      c.arc(0, -13, 9.5, 0, Math.PI * 2);
-      c.fill();
-
-      c.fillStyle = "#1d1e2c";
-      c.beginPath();
-      c.arc(4, -13.5, 1.7, 0, Math.PI * 2);
-      c.fill();
-
-      if (gender === "female") {
-        c.fillStyle = "#9b2226";
-        c.beginPath();
-        c.arc(0, -15, 11, Math.PI * 0.85, Math.PI * 2.15);
-        c.lineTo(11, 4);
-        c.lineTo(-11, 4);
-        c.closePath();
-        c.fill();
-
-        c.fillStyle = "#f1c27d";
-        c.beginPath();
-        c.arc(1.5, -13, 7.8, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = "#1d1e2c";
-        c.beginPath();
-        c.arc(4.5, -13.5, 1.6, 0, Math.PI * 2);
-        c.fill();
-      } else {
-        c.fillStyle = "#d4a373";
-        c.beginPath();
-        c.ellipse(0, -20.5, 15.5, 4.2, 0, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = "#bc8a5f";
-        c.beginPath();
-        c.roundRect(-8.5, -28.5, 17, 8.5, 4);
-        c.fill();
-      }
-
-      c.restore();
-    }
-
-    function renderPreviews() {
-      const pm = document.getElementById("previewMale").getContext("2d");
-      const pf = document.getElementById("previewFemale").getContext("2d");
-      pm.clearRect(0, 0, 96, 96);
-      pf.clearRect(0, 0, 96, 96);
-      drawCharacter(pm, 48, 56, "male", 1, 1.5, 0);
-      drawCharacter(pf, 48, 56, "female", 1, 1.5, 0);
-
-      document.getElementById("pickMale").classList.toggle("selected", state.gender === "male");
-      document.getElementById("pickFemale").classList.toggle("selected", state.gender === "female");
-    }
-
-    function selectGender(g) {
-      state.gender = g;
-      save();
-      renderPreviews();
-    }
-
-    function openPicker() {
-      renderPreviews();
-      document.getElementById("startOverlay").classList.remove("hidden");
-    }
-
-    function startGame() {
-      state.started = true;
-      save();
-      document.getElementById("startOverlay").classList.add("hidden");
-    }
-
-    function toggleAuto() {
-      autoMode = !autoMode;
-      document.getElementById("modeLabel").textContent = autoMode ? "خۆکار: چالاک" : "دەستی: ل نەخشەی بکە";
-    }
-
-    function buildHouse() {
-      if (state.gold >= 15 && state.wood >= 5) {
-        state.gold -= 15;
-        state.wood -= 5;
-        state.houses += 1;
-        state.msg = "خانیکەک ل گوندی هاتە ئاڤاکرن!";
-        spawnPopup(spots.camp.x, spots.camp.y - 28, "+🏠", "#ffd166");
-        save();
-      }
-    }
-
-    function buildPen() {
-      if (state.gold >= 25 && state.water >= 5) {
-        state.gold -= 25;
-        state.water -= 5;
-        state.pens += 1;
-        state.msg = "مەڕ و پەز زێدە بوون!";
-        spawnPopup(spots.camp.x + 40, spots.camp.y - 20, "+🐑", "#90e0ef");
-        save();
-      }
-    }
-
-    function resetWorld() {
-      localStorage.removeItem(KEY);
-      state = defaultState();
-      save();
-      openPicker();
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-      state.tx = Math.max(28, Math.min(canvas.width - 28, x));
-      state.ty = Math.max(66, Math.min(canvas.height - 26, y));
-      state.task = "manual";
-      state.msg = "کارەکتەر بەرەڤ جهێ تە دچیت...";
-    });
-
-    function pickNextAutoTask() {
-      if (state.wood < 5) {
-        state.task = "forest";
-        state.tx = spots.forest.x;
-        state.ty = spots.forest.y;
-        state.msg = "دارێ کۆم دکەت...";
-      } else if (state.water < 5) {
-        state.task = "well";
-        state.tx = spots.well.x;
-        state.ty = spots.well.y;
-        state.msg = "ئاڤێ ژ کانیێ دئینیت...";
-      } else {
-        state.task = "camp";
-        state.tx = spots.camp.x;
-        state.ty = spots.camp.y;
-        state.msg = "بەرهەمی دگوهۆڕیتە زێڕی...";
-      }
-    }
-
-    function update() {
-      const dx = state.tx - state.px;
-      const dy = state.ty - state.py;
-      const dist = Math.hypot(dx, dy);
-      const speed = 1.55;
-
-      if (dist > 4) {
-        if (Math.abs(dx) > 0.5) facing = dx >= 0 ? 1 : -1;
-        state.px += (dx / dist) * speed;
-        state.py += (dy / dist) * speed;
-        workTimer = 0;
-      } else {
-        workTimer++;
-        if (workTimer >= 48) {
-          workTimer = 0;
-          if (state.task === "forest") {
-            state.wood += 2;
-            state.msg = "2 دار کۆم کرن!";
-            spawnPopup(state.px, state.py - 26, "+2 🪵", "#ddb892");
-          } else if (state.task === "well") {
-            state.water += 2;
-            state.msg = "2 ئاڤ ئینان!";
-            spawnPopup(state.px, state.py - 26, "+2 💧", "#90e0ef");
-          } else if (state.task === "camp") {
-            const gain = 5 + state.houses * 2 + state.pens * 3;
-            state.gold += gain;
-            state.msg = `+${gain} زێڕ کۆم بوو!`;
-            spawnPopup(state.px, state.py - 26, `+${gain} 🪙`, "#ffd166");
-          } else {
-            state.gold += 1;
-            state.msg = "1 زێڕ هاتە دیتن.";
-            spawnPopup(state.px, state.py - 26, "+1 🪙", "#ffd166");
-          }
-          if (autoMode) pickNextAutoTask();
-          save();
-        }
-      }
-
-      if (Math.random() < 0.01 && (state.houses > 0 || state.pens > 0)) {
-        state.gold += state.houses + state.pens * 2;
-      }
-
-      document.getElementById("gold").textContent = state.gold;
-      document.getElementById("wood").textContent = state.wood;
-      document.getElementById("water").textContent = state.water;
-      document.getElementById("status").textContent = state.msg;
-      document.getElementById("progFill").style.width = `${Math.min(100, (workTimer / 48) * 100)}%`;
-      document.getElementById("btnHouse").disabled = !(state.gold >= 15 && state.wood >= 5);
-      document.getElementById("btnPen").disabled = !(state.gold >= 25 && state.water >= 5);
-    }
-
-    function draw(t) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // ئاسمان و تەپۆلکەیێن دووراهیێ
-      const sky = ctx.createLinearGradient(0, 0, 0, 95);
-      sky.addColorStop(0, "#7ec8e3");
-      sky.addColorStop(1, "#bde0fe");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, canvas.width, 92);
-
-      ctx.fillStyle = "#52796f";
-      ctx.beginPath();
-      ctx.moveTo(0, 92);
-      ctx.quadraticCurveTo(95, 42, 210, 82);
-      ctx.quadraticCurveTo(320, 46, 420, 92);
-      ctx.lineTo(420, 105);
-      ctx.lineTo(0, 105);
-      ctx.fill();
-
-      // عەردێ گوندی
-      const ground = ctx.createLinearGradient(0, 85, 0, canvas.height);
-      ground.addColorStop(0, "#588157");
-      ground.addColorStop(1, "#3a5a40");
-      ctx.fillStyle = ground;
-      ctx.fillRect(0, 85, canvas.width, canvas.height - 85);
-
-      // ڕێکێن پیچەپیچ
-      ctx.strokeStyle = "#d4b483";
-      ctx.lineWidth = 22;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(spots.forest.x, spots.forest.y + 8);
-      ctx.quadraticCurveTo(135, 195, spots.camp.x, spots.camp.y);
-      ctx.quadraticCurveTo(295, 195, spots.well.x, spots.well.y + 8);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // دارستان، کانی و گوند
-      drawTree(spots.forest.x - 28, spots.forest.y + 12, 0.82);
-      drawTree(spots.forest.x + 28, spots.forest.y + 14, 0.78);
-      drawTree(spots.forest.x, spots.forest.y - 6, 1.15);
-      drawBadge(spots.forest.label, spots.forest.x, spots.forest.y + 34);
-
-      drawWell(spots.well.x, spots.well.y + 6, t);
-      drawBadge(spots.well.label, spots.well.x, spots.well.y + 34);
-
-      drawCampfire(spots.camp.x, spots.camp.y + 12, t);
-      drawBadge(spots.camp.label, spots.camp.x, spots.camp.y + 36);
-
-      // دوکەڵا خانیکان
-      if (state.houses > 0 && Math.random() < 0.08) {
-        smoke.push({ x: 118, y: 145, r: 3, a: 0.55 });
-      }
-      smoke.forEach((s) => {
-        s.y -= 0.45;
-        s.r += 0.08;
-        s.a -= 0.006;
-        ctx.fillStyle = `rgba(255,255,255,${Math.max(0, s.a)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      smoke = smoke.filter((s) => s.a > 0.02);
-
-      // خانیکێن ئاڤاکری
-      for (let i = 0; i < Math.min(state.houses, 5); i++) {
-        drawHouse(118 + (i % 3) * 28, 168 + Math.floor(i / 3) * 24);
-      }
-
-      // مەڕ و پەز
-      for (let i = 0; i < Math.min(state.pens, 6); i++) {
-        drawSheep(278 + (i % 3) * 24, 186 + Math.floor(i / 3) * 22, t, i);
-      }
-
-      // کارەکتەر
-      const moving = Math.hypot(state.tx - state.px, state.ty - state.py) > 4;
-      const walk = moving ? t * 0.018 : Math.sin(t * 0.006) * 0.25;
-      drawCharacter(ctx, state.px, state.py, state.gender, facing, 1, walk);
-
-      // بڵقێن کۆمکرنێ
-      popups.forEach((p) => {
-        p.y -= 0.55;
-        p.life -= 0.016;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.font = "700 13px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.text, p.x, p.y);
-        ctx.restore();
-      });
-      popups = popups.filter((p) => p.life > 0);
-    }
-
-    function loop(t = 0) {
-      update();
-      draw(t);
-      requestAnimationFrame(loop);
-    }
-
-    renderPreviews();
-    if (state.started) {
-      document.getElementById("startOverlay").classList.add("hidden");
-    }
-    loop();
-  </script>
-</body>
-</html>

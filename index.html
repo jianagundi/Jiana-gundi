@@ -5,49 +5,321 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ژیانا گوندی</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      background: #143624;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0f291c 0%, #1d4d34 100%);
       color: #f4f7f2;
-      text-align: center;
-      padding: 24px;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
-    .card {
+    .app {
+      width: 100%;
+      max-width: 460px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 16px;
-      padding: 28px;
-      max-width: 420px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
     }
-    button {
-      margin-top: 16px;
-      padding: 12px 20px;
-      font-size: 16px;
-      border: 0;
+    h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #cfe3d6;
+      margin-bottom: 16px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat .val {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffd166;
+    }
+    .stat .lbl {
+      font-size: 12px;
+      color: #d7e6dc;
+    }
+    .village-box {
+      background: linear-gradient(180deg, #5da9e9 0%, #8ecae6 45%, #386641 45%, #24472b 100%);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 150px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .scene-row {
+      font-size: 26px;
+      line-height: 1.35;
+      word-break: break-word;
+      min-height: 36px;
+    }
+    .msg {
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 10px;
       border-radius: 10px;
+      text-align: center;
+    }
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      border: 0;
+      border-radius: 14px;
       background: #68b684;
-      color: #0e2418;
-      font-weight: 700;
+      color: #0d2417;
       cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .btn-main:active { transform: scale(0.98); }
+    .shop {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px;
+      color: #fff;
+      text-align: right;
+      cursor: pointer;
+    }
+    .item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .item-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .item-cost {
+      font-size: 12px;
+      color: #ffd166;
+    }
+    .item-count {
+      font-size: 12px;
+      color: #b7d4c2;
+      margin-top: 3px;
+    }
+    .footer-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #cfe3d6;
+    }
+    .btn-reset {
+      background: rgba(255, 90, 90, 0.2);
+      color: #ffb3b3;
+      border: 1px solid rgba(255, 90, 90, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="app">
     <h1>ژیانا گوندی</h1>
-    <p id="status">یاری ب سەرکەفتی بار بوو!</p>
-    <button onclick="addCoin()">کۆمکرنا زێڕی</button>
+    <div class="subtitle">گوندی ئاڤا بکە، پەز و دارستانێ زێدە بکە</div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="val" id="coins">0</div>
+        <div class="lbl">زێڕ</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="income">+0/چ</div>
+        <div class="lbl">داهاتێ خۆکار</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="level">1</div>
+        <div class="lbl">ئاستێ گوندی</div>
+      </div>
+    </div>
+
+    <div class="village-box">
+      <div class="scene-row" id="scene"></div>
+      <div class="msg" id="msg">بخێر هاتی بۆ گوندی! دەست پێ بکە.</div>
+    </div>
+
+    <button class="btn-main" onclick="collectCoin()">کۆمکرنا زێڕی (+<span id="tapVal">1</span>)</button>
+
+    <div class="shop">
+      <button class="item" id="btn-house" onclick="buy('house')">
+        <div class="item-title">🏠 خانیک</div>
+        <div class="item-cost">تێچوو: <span id="cost-house">10</span> زێڕ</div>
+        <div class="item-count">هەنە: <span id="cnt-house">0</span></div>
+      </button>
+
+      <button class="item" id="btn-tree" onclick="buy('tree')">
+        <div class="item-title">🌲 دارستان</div>
+        <div class="item-cost">تێچوو: <span id="cost-tree">25</span> زێڕ</div>
+        <div class="item-count">هەنە: <span id="cnt-tree">0</span></div>
+      </button>
+
+      <button class="item" id="btn-well" onclick="buy('well')">
+        <div class="item-title">💧 کانی / بیر</div>
+        <div class="item-cost">تێچوو: <span id="cost-well">60</span> زێڕ</div>
+        <div class="item-count">هەنە: <span id="cnt-well">0</span></div>
+      </button>
+
+      <button class="item" id="btn-sheep" onclick="buy('sheep')">
+        <div class="item-title">🐑 مەڕ و پەز</div>
+        <div class="item-cost">تێچوو: <span id="cost-sheep">120</span> زێڕ</div>
+        <div class="item-count">هەنە: <span id="cnt-sheep">0</span></div>
+      </button>
+    </div>
+
+    <div class="footer-actions">
+      <span>پاشەکەفتکرنا خۆکار چالاکە</span>
+      <button class="btn-reset" onclick="resetGame()">دەستپێکرنا نوو</button>
+    </div>
   </div>
+
   <script>
-    let coins = 0;
-    function addCoin() {
-      coins += 1;
-      document.getElementById("status").textContent = "زێڕێ کۆمکری: " + coins;
+    const SAVE_KEY = "jiana_gundi_v2";
+    const config = {
+      house: { name: "خانیک", emoji: "🏠", baseCost: 10, income: 1, tap: 1 },
+      tree:  { name: "دارستان", emoji: "🌲", baseCost: 25, income: 2, tap: 1 },
+      well:  { name: "کانی", emoji: "💧", baseCost: 60, income: 5, tap: 2 },
+      sheep: { name: "مەڕ و پەز", emoji: "🐑", baseCost: 120, income: 10, tap: 3 }
+    };
+
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        coins: 0,
+        counts: { house: 0, tree: 0, well: 0, sheep: 0 },
+        msg: "بخێر هاتی بۆ گوندی! دەست پێ بکە."
+      };
     }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          coins: Number(parsed.coins) || 0,
+          counts: {
+            house: Number(parsed.counts?.house) || 0,
+            tree: Number(parsed.counts?.tree) || 0,
+            well: Number(parsed.counts?.well) || 0,
+            sheep: Number(parsed.counts?.sheep) || 0
+          },
+          msg: parsed.msg || "گوندی تە هاتە بارکرن."
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function getCost(key) {
+      return Math.round(config[key].baseCost * Math.pow(1.35, state.counts[key]));
+    }
+
+    function getIncomePerSec() {
+      return Object.keys(config).reduce((sum, k) => sum + state.counts[k] * config[k].income, 0);
+    }
+
+    function getTapPower() {
+      return 1 + Object.keys(config).reduce((sum, k) => sum + state.counts[k] * config[k].tap, 0);
+    }
+
+    function getLevel() {
+      const total = Object.values(state.counts).reduce((a, b) => a + b, 0);
+      return 1 + Math.floor(total / 3);
+    }
+
+    function collectCoin() {
+      const gain = getTapPower();
+      state.coins += gain;
+      state.msg = `تە ${gain} زێڕ کۆم کرن.`;
+      saveAndRender();
+    }
+
+    function buy(key) {
+      const cost = getCost(key);
+      if (state.coins < cost) return;
+      state.coins -= cost;
+      state.counts[key] += 1;
+      state.msg = `تە ${config[key].name}ەک زێدە کر!`;
+      saveAndRender();
+    }
+
+    function resetGame() {
+      state = defaultState();
+      localStorage.removeItem(SAVE_KEY);
+      render();
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      document.getElementById("coins").textContent = Math.floor(state.coins);
+      document.getElementById("income").textContent = `+${getIncomePerSec()}/چ`;
+      document.getElementById("level").textContent = getLevel();
+      document.getElementById("tapVal").textContent = getTapPower();
+      document.getElementById("msg").textContent = state.msg;
+
+      const sceneParts = [];
+      for (const key of Object.keys(config)) {
+        const cnt = state.counts[key];
+        const shown = Math.min(cnt, 10);
+        if (shown > 0) sceneParts.push(config[key].emoji.repeat(shown));
+        document.getElementById(`cnt-${key}`).textContent = cnt;
+        const cost = getCost(key);
+        document.getElementById(`cost-${key}`).textContent = cost;
+        document.getElementById(`btn-${key}`).disabled = state.coins < cost;
+      }
+      document.getElementById("scene").textContent = sceneParts.length ? sceneParts.join("  ") : "🌱 گوندێ تە چاڤەڕێی ئاڤاکرنێ یە";
+    }
+
+    setInterval(() => {
+      const inc = getIncomePerSec();
+      if (inc > 0) {
+        state.coins += inc;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        render();
+      }
+    }, 1000);
+
+    render();
   </script>
 </body>
 </html>

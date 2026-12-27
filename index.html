@@ -2,20 +2,18 @@
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>ژیانا گوندی</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #0f291c 0%, #1d4d34 100%);
+      background: #0f2419;
       color: #f4f7f2;
-      min-height: 100vh;
-      padding: 16px;
       display: flex;
       justify-content: center;
-      align-items: flex-start;
+      padding: 12px;
     }
     .app {
       width: 100%;
@@ -23,303 +21,304 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 20px;
-      padding: 20px;
-      backdrop-filter: blur(8px);
-    }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 26px;
-      text-align: center;
-    }
-    .subtitle {
-      text-align: center;
-      font-size: 13px;
-      color: #cfe3d6;
-      margin-bottom: 16px;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat {
-      background: rgba(0, 0, 0, 0.22);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .stat .val {
-      font-size: 19px;
-      font-weight: 800;
-      color: #ffd166;
-    }
-    .stat .lbl {
-      font-size: 12px;
-      color: #d7e6dc;
-    }
-    .village-box {
-      background: linear-gradient(180deg, #5da9e9 0%, #8ecae6 45%, #386641 45%, #24472b 100%);
-      border-radius: 16px;
-      padding: 16px;
-      min-height: 150px;
-      margin-bottom: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-    .scene-row {
-      font-size: 26px;
-      line-height: 1.35;
-      word-break: break-word;
-      min-height: 36px;
-    }
-    .msg {
-      background: rgba(0, 0, 0, 0.45);
-      color: #fff;
-      font-size: 13px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    .btn-main {
-      width: 100%;
       padding: 14px;
-      font-size: 18px;
-      font-weight: 800;
-      border: 0;
-      border-radius: 14px;
-      background: #68b684;
-      color: #0d2417;
-      cursor: pointer;
-      margin-bottom: 12px;
     }
-    .btn-main:active { transform: scale(0.98); }
-    .shop {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .item {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 10px;
-      color: #fff;
-      text-align: right;
-      cursor: pointer;
-    }
-    .item:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .item-title {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-    .item-cost {
-      font-size: 12px;
-      color: #ffd166;
-    }
-    .item-count {
-      font-size: 12px;
-      color: #b7d4c2;
-      margin-top: 3px;
-    }
-    .footer-actions {
-      margin-top: 14px;
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: #cfe3d6;
+      margin-bottom: 10px;
     }
-    .btn-reset {
-      background: rgba(255, 90, 90, 0.2);
-      color: #ffb3b3;
-      border: 1px solid rgba(255, 90, 90, 0.4);
-      border-radius: 8px;
-      padding: 6px 10px;
+    h1 { margin: 0; font-size: 22px; }
+    .hud {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill {
+      background: rgba(0,0,0,0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #ffd166;
+    }
+    canvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+      touch-action: none;
+      background: #3a6b35;
+    }
+    .bar {
+      margin-top: 8px;
+      background: rgba(0,0,0,0.32);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .controls {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
+    }
+    .act { background: #68b684; color: #0b2015; }
+    .build { background: #e9c46a; color: #241b05; }
+    .build:disabled { opacity: 0.4; cursor: not-allowed; }
+    .reset {
+      margin-top: 10px;
+      width: 100%;
+      background: rgba(255, 90, 90, 0.2);
+      color: #ffc2c2;
+      border: 1px solid rgba(255, 90, 90, 0.35);
       font-size: 12px;
+      padding: 8px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>ژیانا گوندی</h1>
-    <div class="subtitle">گوندی ئاڤا بکە، پەز و دارستانێ زێدە بکە</div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="val" id="coins">0</div>
-        <div class="lbl">زێڕ</div>
-      </div>
-      <div class="stat">
-        <div class="val" id="income">+0/چ</div>
-        <div class="lbl">داهاتێ خۆکار</div>
-      </div>
-      <div class="stat">
-        <div class="val" id="level">1</div>
-        <div class="lbl">ئاستێ گوندی</div>
+    <div class="top">
+      <h1>ژیانا گوندی</h1>
+      <div class="hud">
+        <div class="pill">🪙 <span id="gold">0</span></div>
+        <div class="pill">🪵 <span id="wood">0</span></div>
+        <div class="pill">💧 <span id="water">0</span></div>
       </div>
     </div>
 
-    <div class="village-box">
-      <div class="scene-row" id="scene"></div>
-      <div class="msg" id="msg">بخێر هاتی بۆ گوندی! دەست پێ بکە.</div>
+    <canvas id="world" width="420" height="290"></canvas>
+
+    <div class="bar">
+      <span id="status">ل سەر نەخشەی بکە دا گوندی بچیت و کار بکەت</span>
+      <span id="modeLabel">خۆکار: چالاک</span>
     </div>
 
-    <button class="btn-main" onclick="collectCoin()">کۆمکرنا زێڕی (+<span id="tapVal">1</span>)</button>
-
-    <div class="shop">
-      <button class="item" id="btn-house" onclick="buy('house')">
-        <div class="item-title">🏠 خانیک</div>
-        <div class="item-cost">تێچوو: <span id="cost-house">10</span> زێڕ</div>
-        <div class="item-count">هەنە: <span id="cnt-house">0</span></div>
-      </button>
-
-      <button class="item" id="btn-tree" onclick="buy('tree')">
-        <div class="item-title">🌲 دارستان</div>
-        <div class="item-cost">تێچوو: <span id="cost-tree">25</span> زێڕ</div>
-        <div class="item-count">هەنە: <span id="cnt-tree">0</span></div>
-      </button>
-
-      <button class="item" id="btn-well" onclick="buy('well')">
-        <div class="item-title">💧 کانی / بیر</div>
-        <div class="item-cost">تێچوو: <span id="cost-well">60</span> زێڕ</div>
-        <div class="item-count">هەنە: <span id="cnt-well">0</span></div>
-      </button>
-
-      <button class="item" id="btn-sheep" onclick="buy('sheep')">
-        <div class="item-title">🐑 مەڕ و پەز</div>
-        <div class="item-cost">تێچوو: <span id="cost-sheep">120</span> زێڕ</div>
-        <div class="item-count">هەنە: <span id="cnt-sheep">0</span></div>
-      </button>
+    <div class="controls">
+      <button class="act" onclick="toggleAuto()">گوهۆڕینا خۆکار/دەستی</button>
+      <button class="build" id="btnHouse" onclick="buildHouse()">🏠 خانیک (15 🪙, 5 🪵)</button>
+      <button class="build" id="btnPen" onclick="buildPen()">🐑 پەز (25 🪙, 5 💧)</button>
     </div>
 
-    <div class="footer-actions">
-      <span>پاشەکەفتکرنا خۆکار چالاکە</span>
-      <button class="btn-reset" onclick="resetGame()">دەستپێکرنا نوو</button>
-    </div>
+    <button class="reset" onclick="resetWorld()">دەستپێکرنا نوو</button>
   </div>
 
   <script>
-    const SAVE_KEY = "jiana_gundi_v2";
-    const config = {
-      house: { name: "خانیک", emoji: "🏠", baseCost: 10, income: 1, tap: 1 },
-      tree:  { name: "دارستان", emoji: "🌲", baseCost: 25, income: 2, tap: 1 },
-      well:  { name: "کانی", emoji: "💧", baseCost: 60, income: 5, tap: 2 },
-      sheep: { name: "مەڕ و پەز", emoji: "🐑", baseCost: 120, income: 10, tap: 3 }
+    const KEY = "jiana_gundi_world_v1";
+    const canvas = document.getElementById("world");
+    const ctx = canvas.getContext("2d");
+
+    const spots = {
+      forest: { x: 75,  y: 75,  label: "دارستان", emoji: "🌲" },
+      well:   { x: 345, y: 75,  label: "کانی",    emoji: "💧" },
+      camp:   { x: 210, y: 215, label: "گوند",    emoji: "🔥" }
     };
 
-    let state = loadState();
+    let state = load();
+    let autoMode = true;
+    let workTimer = 0;
 
     function defaultState() {
       return {
-        coins: 0,
-        counts: { house: 0, tree: 0, well: 0, sheep: 0 },
-        msg: "بخێر هاتی بۆ گوندی! دەست پێ بکە."
+        gold: 10,
+        wood: 0,
+        water: 0,
+        houses: 0,
+        pens: 0,
+        px: 210,
+        py: 200,
+        tx: 75,
+        ty: 75,
+        task: "forest",
+        msg: "گوندی بەرەڤ دارستانێ چوو..."
       };
     }
 
-    function loadState() {
+    function load() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        return {
-          coins: Number(parsed.coins) || 0,
-          counts: {
-            house: Number(parsed.counts?.house) || 0,
-            tree: Number(parsed.counts?.tree) || 0,
-            well: Number(parsed.counts?.well) || 0,
-            sheep: Number(parsed.counts?.sheep) || 0
-          },
-          msg: parsed.msg || "گوندی تە هاتە بارکرن."
-        };
+        const d = JSON.parse(localStorage.getItem(KEY));
+        return d ? { ...defaultState(), ...d } : defaultState();
       } catch {
         return defaultState();
       }
     }
 
-    function getCost(key) {
-      return Math.round(config[key].baseCost * Math.pow(1.35, state.counts[key]));
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
     }
 
-    function getIncomePerSec() {
-      return Object.keys(config).reduce((sum, k) => sum + state.counts[k] * config[k].income, 0);
+    function toggleAuto() {
+      autoMode = !autoMode;
+      document.getElementById("modeLabel").textContent = autoMode ? "خۆکار: چالاک" : "دەستی: ل سەر نەخشەی بکە";
     }
 
-    function getTapPower() {
-      return 1 + Object.keys(config).reduce((sum, k) => sum + state.counts[k] * config[k].tap, 0);
+    function buildHouse() {
+      if (state.gold >= 15 && state.wood >= 5) {
+        state.gold -= 15;
+        state.wood -= 5;
+        state.houses += 1;
+        state.msg = "تە خانیکەک ل گوندی ئاڤا کر!";
+        save();
+      }
     }
 
-    function getLevel() {
-      const total = Object.values(state.counts).reduce((a, b) => a + b, 0);
-      return 1 + Math.floor(total / 3);
+    function buildPen() {
+      if (state.gold >= 25 && state.water >= 5) {
+        state.gold -= 25;
+        state.water -= 5;
+        state.pens += 1;
+        state.msg = "تە مەڕ و پەز زێدە کرن!";
+        save();
+      }
     }
 
-    function collectCoin() {
-      const gain = getTapPower();
-      state.coins += gain;
-      state.msg = `تە ${gain} زێڕ کۆم کرن.`;
-      saveAndRender();
-    }
-
-    function buy(key) {
-      const cost = getCost(key);
-      if (state.coins < cost) return;
-      state.coins -= cost;
-      state.counts[key] += 1;
-      state.msg = `تە ${config[key].name}ەک زێدە کر!`;
-      saveAndRender();
-    }
-
-    function resetGame() {
+    function resetWorld() {
+      localStorage.removeItem(KEY);
       state = defaultState();
-      localStorage.removeItem(SAVE_KEY);
-      render();
+      save();
     }
 
-    function saveAndRender() {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      render();
-    }
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      state.tx = Math.max(24, Math.min(canvas.width - 24, x));
+      state.ty = Math.max(24, Math.min(canvas.height - 24, y));
+      state.task = "manual";
+      state.msg = "گوندی بەرەڤ جهێ تە دچیت...";
+    });
 
-    function render() {
-      document.getElementById("coins").textContent = Math.floor(state.coins);
-      document.getElementById("income").textContent = `+${getIncomePerSec()}/چ`;
-      document.getElementById("level").textContent = getLevel();
-      document.getElementById("tapVal").textContent = getTapPower();
-      document.getElementById("msg").textContent = state.msg;
-
-      const sceneParts = [];
-      for (const key of Object.keys(config)) {
-        const cnt = state.counts[key];
-        const shown = Math.min(cnt, 10);
-        if (shown > 0) sceneParts.push(config[key].emoji.repeat(shown));
-        document.getElementById(`cnt-${key}`).textContent = cnt;
-        const cost = getCost(key);
-        document.getElementById(`cost-${key}`).textContent = cost;
-        document.getElementById(`btn-${key}`).disabled = state.coins < cost;
+    function pickNextAutoTask() {
+      if (state.wood < 5) {
+        state.task = "forest";
+        state.tx = spots.forest.x;
+        state.ty = spots.forest.y;
+        state.msg = "دارێ کۆم دکەت...";
+      } else if (state.water < 5) {
+        state.task = "well";
+        state.tx = spots.well.x;
+        state.ty = spots.well.y;
+        state.msg = "ئاڤێ ژ کانیێ دئینیت...";
+      } else {
+        state.task = "camp";
+        state.tx = spots.camp.x;
+        state.ty = spots.camp.y;
+        state.msg = "بەرهەمی دگوهۆڕیتە زێڕی...";
       }
-      document.getElementById("scene").textContent = sceneParts.length ? sceneParts.join("  ") : "🌱 گوندێ تە چاڤەڕێی ئاڤاکرنێ یە";
     }
 
-    setInterval(() => {
-      const inc = getIncomePerSec();
-      if (inc > 0) {
-        state.coins += inc;
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-        render();
-      }
-    }, 1000);
+    function update() {
+      const dx = state.tx - state.px;
+      const dy = state.ty - state.py;
+      const dist = Math.hypot(dx, dy);
+      const speed = 1.6;
 
-    render();
+      if (dist > 4) {
+        state.px += (dx / dist) * speed;
+        state.py += (dy / dist) * speed;
+      } else {
+        workTimer++;
+        if (workTimer >= 45) {
+          workTimer = 0;
+          if (state.task === "forest") {
+            state.wood += 2;
+            state.msg = "2 دار کۆم کرن!";
+          } else if (state.task === "well") {
+            state.water += 2;
+            state.msg = "2 ئاڤ ئینان!";
+          } else if (state.task === "camp") {
+            state.gold += 5 + state.houses * 2 + state.pens * 3;
+            state.msg = "زێڕێ گوندی کۆم بوو!";
+          } else {
+            state.gold += 1;
+            state.msg = "ل ڤێرێ 1 زێڕ هاتە ددیتن.";
+          }
+          if (autoMode) pickNextAutoTask();
+          save();
+        }
+      }
+
+      // داهاتێ بچووک یێ خانیک و پەزان
+      if (Math.random() < 0.012 && (state.houses > 0 || state.pens > 0)) {
+        state.gold += state.houses + state.pens * 2;
+      }
+
+      document.getElementById("gold").textContent = state.gold;
+      document.getElementById("wood").textContent = state.wood;
+      document.getElementById("water").textContent = state.water;
+      document.getElementById("status").textContent = state.msg;
+      document.getElementById("btnHouse").disabled = !(state.gold >= 15 && state.wood >= 5);
+      document.getElementById("btnPen").disabled = !(state.gold >= 25 && state.water >= 5);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // عەرد و ڕێک
+      ctx.fillStyle = "#3f7d3a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#c9ad7c";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(spots.forest.x, spots.forest.y);
+      ctx.lineTo(spots.camp.x, spots.camp.y);
+      ctx.lineTo(spots.well.x, spots.well.y);
+      ctx.stroke();
+
+      // جهێن سەرەکی
+      ctx.font = "28px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const k of Object.keys(spots)) {
+        const s = spots[k];
+        ctx.fillText(s.emoji, s.x, s.y);
+        ctx.font = "11px system-ui";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(s.label, s.x, s.y + 24);
+        ctx.font = "28px system-ui";
+      }
+
+      // خانیکێن ئاڤاکری
+      for (let i = 0; i < Math.min(state.houses, 6); i++) {
+        const hx = 120 + (i % 3) * 58;
+        const hy = 155 + Math.floor(i / 3) * 34;
+        ctx.fillText("🏠", hx, hy);
+      }
+
+      // مەڕ و پەز
+      for (let i = 0; i < Math.min(state.pens, 6); i++) {
+        const sx = 250 + (i % 3) * 34;
+        const sy = 195 + Math.floor(i / 3) * 26;
+        ctx.fillText("🐑", sx, sy);
+      }
+
+      // گوندییێ گەڕۆک
+      ctx.font = "30px system-ui";
+      ctx.fillText("🧑‍🌾", state.px, state.py);
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
   </script>
 </body>
 </html>
